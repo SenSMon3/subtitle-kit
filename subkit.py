@@ -20,3 +20,13 @@ def decode(blob, encoding=None):
         return blob.decode("utf-8-sig")
     except UnicodeDecodeError:
         return blob.decode("gb18030")
+
+
+def read(path, encoding=None):
+    fmt = path.suffix.lower()[1:]
+    if fmt not in FORMATS:
+        raise ValueError(f"不支持 {fmt}")
+    doc = subs.SSAFile.from_string(decode(path.read_bytes(), encoding), format_=fmt)
+    if not doc:
+        raise ValueError(f"{path.name} 没有可解析的字幕")
+    return doc
