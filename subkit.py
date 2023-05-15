@@ -30,3 +30,14 @@ def read(path, encoding=None):
     if not doc:
         raise ValueError(f"{path.name} 没有可解析的字幕")
     return doc
+
+
+def write(doc, path):
+    fmt = path.suffix.lower()[1:]
+    if fmt not in FORMATS:
+        raise ValueError("输出扩展名请选择 srt、ass 或 vtt")
+    payload = doc.to_string(format_=fmt)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf8", newline="\n") as f:
+        f.write(payload)
+    print(f"{path.name}    {len(doc)} 条字幕    UTF-8")
