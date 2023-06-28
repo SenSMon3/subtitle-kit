@@ -41,3 +41,38 @@ def write(doc, path):
     with path.open("x", encoding="utf8", newline="\n") as f:
         f.write(payload)
     print(f"{path.name}    {len(doc)} 条字幕    UTF-8")
+
+
+def inspect(doc):
+    seen = set()
+    distinct = []
+    owner = 0
+    previous = None
+    warnings = []
+    for i, e in enumerate(doc, 1):
+        if e.is_comment:
+            continue
+        if previous is not None and e.start < previous:
+            warnings.append((i, f"第 {i} 条未按时间排序"))
+        previous = e.start
+        if e.end <= e.start:
+            warnings.append((i, f"第 {i} 条时长无效"))
+            continue
+        if not e.plaintext.strip():
+            warnings.append((i, f"第 {i} 条为空"))
+        key = (e.start, e.end, e.plaintext.strip())
+        if key in seen:
+            warnings.append((i, f"第 {i} 条重复"))
+            continue
+        seen.add(key)
+        distinct.append((i, e))
+    end = -1
+    for i, e in sorted(distinct, key=lambda pair: pair[1].start):
+        if e.start < end:
+            warnings.append(
+                (owner, f"第 {owner}、{i} 条重叠 {min(e.end, end) - e.start} ms")
+            )
+        if e.end > end:
+            end = e.end
+            owner = i
+    return [text for _, text in sorted(warnings, key=lambda item: item[0])]
