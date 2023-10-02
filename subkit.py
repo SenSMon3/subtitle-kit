@@ -76,3 +76,27 @@ def inspect(doc):
             end = e.end
             owner = i
     return [text for _, text in sorted(warnings, key=lambda item: item[0])]
+
+
+def clean(doc, trim):
+    before = len(doc)
+    seen = set()
+    kept = []
+    for e in sorted(doc, key=lambda e: e.start):
+        if e.is_comment:
+            kept.append(e)
+            continue
+        key = (e.start, e.end, e.text.strip())
+        if not e.plaintext.strip() or e.start >= e.end or key in seen:
+            continue
+        seen.add(key)
+        kept.append(e)
+    doc.events = kept
+    lines = [e for e in kept if not e.is_comment]
+    changed = 0
+    if trim:
+        for a, b in zip(lines, lines[1:]):
+            if a.start < b.start < a.end:
+                a.end = b.start
+                changed += 1
+    print(f"移除 {before - len(doc)} 条，修剪重叠 {changed} 处")
