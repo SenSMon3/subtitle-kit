@@ -100,3 +100,14 @@ def clean(doc, trim):
                 a.end = b.start
                 changed += 1
     print(f"移除 {before - len(doc)} 条，修剪重叠 {changed} 处")
+
+
+def shift(doc, ms):
+    doc.shift(ms=ms)
+    n = len(doc)
+    doc.events = [e for e in doc if e.end > 0]
+    for e in doc:
+        e.start = max(0, e.start)
+    if not doc:
+        raise ValueError("所有字幕都移到了零点之前，未输出")
+    print(f"整体偏移 {ms:+d} ms，越过零点移除 {n - len(doc)} 条")
