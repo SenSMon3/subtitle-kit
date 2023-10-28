@@ -148,3 +148,16 @@ def align(left, right, tolerance):
         i, j, cursor = paths[cursor]
         pairs.append((i, j))
     return pairs[::-1]
+
+
+def merge(first, second, tolerance):
+    a = sorted([e for e in first if not e.is_comment], key=lambda e: e.start)
+    b = sorted([e for e in second if not e.is_comment], key=lambda e: e.start)
+    pairs = align([line.start for line in a], [line.start for line in b], tolerance)
+    used = {j for i, j in pairs}
+    for i, j in pairs:
+        a[i].text += r"\N" + b[j].text
+    first.events.extend(line for j, line in enumerate(b) if j not in used)
+    hits = len(pairs)
+    first.sort()
+    print(f"双语匹配 {hits} 对，保留未匹配 {len(a) + len(b) - 2 * hits} 条")
