@@ -161,3 +161,99 @@ def merge(first, second, tolerance):
     hits = len(pairs)
     first.sort()
     print(f"双语匹配 {hits} 对，保留未匹配 {len(a) + len(b) - 2 * hits} 条")
+
+
+def main():
+    p = argparse.ArgumentParser(prog="subkit")
+    sub = p.add_subparsers(dest="action", required=True)
+    for key in ("check", "shift", "clean", "merge", "convert", "batch", "extract"):
+        q = sub.add_parser(key)
+        q.add_argument("src", type=Path)
+        if key not in ("check", "batch", "convert"):
+            q.add_argument("-o", "--out", required=True, type=Path)
+        if key != "extract":
+            q.add_argument("--encoding")
+        if key == "shift":
+            q.add_argument("--ms", required=True, type=int)
+        if key == "clean":
+            q.add_argument("--trim", action="store_true")
+        if key == "merge":
+            q.add_argument("second", type=Path)
+            q.add_argument("--tolerance", type=int, default=350)
+        if key in ("convert", "batch"):
+            q.add_argument("--to", choices=FORMATS, required=True)
+            q.add_argument("-o", "--out", type=Path, required=key == "batch")
+        if key == "extract":
+            q.add_argument("--track", type=int, default=0)
+    a = p.parse_args()
+    if a.action == "batch":
+        if not a.src.is_dir():
+            p.error("请输入一个目录")
+        files = sorted(
+            path
+            for path in a.src.iterdir()
+            if path.is_file() and path.suffix.lower()[1:] in FORMATS
+        )
+        if not files:
+            p.error("未发现可转换的字幕")
+        for path in files:
+            write(read(path, a.encoding), a.out / (path.name + "." + a.to))
+        return 0
+    if a.action == "extract":
+        if a.track < 0:
+            p.error("轨道从 0 开始")
+        raw = subprocess.check_output(
+            [
+                "ffmpeg",
+                "-nostdin",
+                "-v",
+                "error",
+                "-i",
+                str(a.src.resolve()),
+                "-map",
+                f"0:s:{a.track}",
+                "-f",
+                "srt",
+                "pipe:1",
+            ]
+        )
+        doc = subs.SSAFile.from_string(raw.decode("utf-8-sig"), format_="srt")
+        if not doc:
+            p.error("空字幕轨道")
+        write(doc, a.out)
+        return 0
+    doc = read(a.src, a.encoding)
+    if a.action == "check":
+        problems = inspect(doc)
+        print(f"{a.src.name}    {len(doc)} 条字幕    {len(problems)} 个问题")
+        for line in problems:
+            print("  " + line)
+        return int(bool(problems))
+    if a.action == "shift":
+        shift(doc, a.ms)
+    if a.action == "clean":
+        clean(doc, a.trim)
+    if a.action == "merge":
+        if a.tolerance < 0:
+            p.error("匹配容差须为非负数")
+        merge(doc, read(a.second, a.encoding), a.tolerance)
+    if a.action == "convert":
+        if not a.out:
+            a.out = a.src.with_suffix("." + a.to)
+        if a.out.suffix.lower() != "." + a.to:
+            p.error("输出文件后缀不匹配")
+    write(doc, a.out)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (
+        OSError,
+        LookupError,
+        ValueError,
+        subprocess.CalledProcessError,
+        subs.exceptions.Pysubs2Error,
+    ) as exc:
+        sys.exit("错误 · " + str(exc))
