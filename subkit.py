@@ -111,3 +111,40 @@ def shift(doc, ms):
     if not doc:
         raise ValueError("所有字幕都移到了零点之前，未输出")
     print(f"整体偏移 {ms:+d} ms，越过零点移除 {n - len(doc)} 条")
+
+
+def align(left, right, tolerance):
+    """Match sorted timestamps in order. Prefer more pairs, then less drift."""
+    # A prefix maximum over the English cue indices avoids a full N x M table.
+    # Score = number of pairs, negative total offset, negative backpointer.
+    empty = (0, 0, 0)
+    best = [empty] * (len(right) + 1)
+    paths = [None]
+
+    def prefix(end):
+        result = empty
+        while end:
+            result = max(result, best[end])
+            end -= end & -end
+        return result
+
+    for i, start in enumerate(left):
+        lo = bisect_left(right, start - tolerance)
+        hi = bisect_right(right, start + tolerance)
+        # Descend so an earlier cue in this row cannot reuse the same left cue.
+        for j in range(hi - 1, lo - 1, -1):
+            count, offset, tail = prefix(j)
+            score = (count + 1, offset - abs(right[j] - start), -len(paths))
+            if prefix(j + 1) >= score:
+                continue
+            paths.append((i, j, -tail))
+            k = j + 1
+            while k < len(best):
+                best[k] = max(best[k], score)
+                k += k & -k
+    cursor = -prefix(len(right))[2]
+    pairs = []
+    while cursor:
+        i, j, cursor = paths[cursor]
+        pairs.append((i, j))
+    return pairs[::-1]
