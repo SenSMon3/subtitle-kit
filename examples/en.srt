@@ -1,0 +1,11 @@
+1
+00:00:00,930 --> 00:00:02,700
+It's getting dark.
+
+2
+00:00:02,850 --> 00:00:04,850
+Why is the lighthouse still dark?
+
+3
+00:00:05,330 --> 00:00:07,700
+Give it a moment. Look.
