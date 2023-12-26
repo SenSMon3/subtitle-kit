@@ -1,0 +1,26 @@
+from pathlib import Path
+
+import pytest
+import subkit as s
+
+ROOT = Path(__file__).parent / "examples"
+
+
+def test_bilingual(tmp_path):
+    doc = s.read(ROOT / "zh.srt")
+    assert len(s.inspect(doc)) == 2
+    s.clean(doc, True)
+    s.shift(doc, -350)
+    s.merge(doc, s.read(ROOT / "en.srt"), 350)
+    assert (
+        len(doc) == 3
+        and doc[0].start == 850
+        and doc[0].end == 2800
+        and not s.inspect(doc)
+    )
+    for ext in ["ass", "srt", "vtt"]:
+        p = tmp_path / ("one." + ext)
+        s.write(doc, p)
+        assert s.read(p)[0].plaintext == "天快黑了。\nIt's getting dark."
+        with pytest.raises(FileExistsError):
+            s.write(doc, p)
