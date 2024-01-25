@@ -24,3 +24,13 @@ def test_bilingual(tmp_path):
         assert s.read(p)[0].plaintext == "天快黑了。\nIt's getting dark."
         with pytest.raises(FileExistsError):
             s.write(doc, p)
+
+
+def test_gbk_and_shift(tmp_path):
+    p = tmp_path / "gbk.srt"
+    p.write_bytes((ROOT / "zh.srt").read_text("utf8").encode("gbk"))
+    doc = s.read(p)
+    s.shift(doc, -1300)
+    assert doc[0].start == 0 and doc[0].text == "天快黑了。"
+    with pytest.raises(ValueError):
+        s.shift(doc, -9000)
