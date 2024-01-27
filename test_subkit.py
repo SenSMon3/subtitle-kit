@@ -34,3 +34,12 @@ def test_gbk_and_shift(tmp_path):
     assert doc[0].start == 0 and doc[0].text == "天快黑了。"
     with pytest.raises(ValueError):
         s.shift(doc, -9000)
+
+
+def test_unmatched():
+    a = s.read(ROOT / "zh.srt")
+    s.clean(a, True)
+    b = s.read(ROOT / "en.srt")
+    s.shift(b, 12000)
+    s.merge(a, b, 100)
+    assert len(a) == 6
