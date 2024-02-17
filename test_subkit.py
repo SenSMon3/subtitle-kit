@@ -72,3 +72,10 @@ def test_alignment_against_all_small_matchings():
             assert (len(pairs), -sum(abs(a[i] - b[j]) for i, j in pairs)) == max(
                 outcomes
             )
+
+
+def test_wrong_order_is_not_a_false_overlap():
+    doc = s.read(ROOT / "en.srt")
+    doc.events.reverse()
+    issues = s.inspect(doc)
+    assert len(issues) == 2 and all("未按时间排序" in x for x in issues)
