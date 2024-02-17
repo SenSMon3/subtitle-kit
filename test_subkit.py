@@ -51,3 +51,24 @@ def test_nearest_is_not_always_the_best_first_match():
     assert s.align([1000, 1300], [1290], 350) == [(1, 0)]
     assert s.align([], [90], 100) == []
     assert s.align([50, 50], [50], 0) == [(0, 0)]
+
+
+def test_alignment_against_all_small_matchings():
+    from itertools import combinations, combinations_with_replacement
+
+    seq = list(combinations_with_replacement(range(4), 3))
+    for a in seq:
+        for b in seq:
+            pairs = s.align(a, b, 1)
+            assert all(x < u and y < v for (x, y), (u, v) in zip(pairs, pairs[1:]))
+            assert all(abs(a[i] - b[j]) <= 1 for i, j in pairs)
+            outcomes = []
+            for size in range(4):
+                for left in combinations(a, size):
+                    for right in combinations(b, size):
+                        diff = [abs(x - y) for x, y in zip(left, right)]
+                        if all(d <= 1 for d in diff):
+                            outcomes.append((size, -sum(diff)))
+            assert (len(pairs), -sum(abs(a[i] - b[j]) for i, j in pairs)) == max(
+                outcomes
+            )
