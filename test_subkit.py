@@ -43,3 +43,11 @@ def test_unmatched():
     s.shift(b, 12000)
     s.merge(a, b, 100)
     assert len(a) == 6
+
+
+def test_nearest_is_not_always_the_best_first_match():
+    # Using 1100 ms for the first cue would leave the second cue stranded.
+    assert s.align([1000, 1300], [800, 1100], 250) == [(0, 0), (1, 1)]
+    assert s.align([1000, 1300], [1290], 350) == [(1, 0)]
+    assert s.align([], [90], 100) == []
+    assert s.align([50, 50], [50], 0) == [(0, 0)]
