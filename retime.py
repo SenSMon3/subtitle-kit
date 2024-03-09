@@ -24,3 +24,21 @@ def milliseconds(token):
     h, m, s, fraction = match.groups()
     total = int(h) * 3600 + int(m) * 60 + int(s)
     return total * 1000 + int(fraction.ljust(3, "0"))
+
+
+def anchors(path):
+    pairs = []
+    with Path(path).open("r", encoding="utf-8-sig", newline="") as handle:
+        rows = csv.reader(handle, strict=True)
+        if next(rows, None) != ["source", "target"]:
+            raise ValueError("expected source,target")
+        for row in rows:
+            if not row:
+                continue
+            if len(row) != 2:
+                raise ValueError(f"line {rows.line_num}: expected two timestamps")
+            try:
+                pairs.append(tuple(milliseconds(v) for v in row))
+            except ValueError as exc:
+                raise ValueError(f"line {rows.line_num}: {exc}") from exc
+    return pairs
