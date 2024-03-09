@@ -42,3 +42,16 @@ def anchors(path):
             except ValueError as exc:
                 raise ValueError(f"line {rows.line_num}: {exc}") from exc
     return pairs
+
+
+def validate(pairs):
+    if not pairs:
+        raise ValueError("at least one anchor is required")
+    previous = (-1, -1)
+    for i, pair in enumerate(pairs, 1):
+        if len(pair) != 2 or any(type(x) is not int for x in pair):
+            raise ValueError(f"anchor {i}: expected two integer times")
+        x, y = pair
+        if x <= previous[0] or y <= previous[1]:
+            raise ValueError(f"anchor {i}: times must increase on both sides")
+        previous = pair
