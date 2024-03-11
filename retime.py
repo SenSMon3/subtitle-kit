@@ -55,3 +55,19 @@ def validate(pairs):
         if x <= previous[0] or y <= previous[1]:
             raise ValueError(f"anchor {i}: times must increase on both sides")
         previous = pair
+
+
+@dataclass(frozen=True)
+class Segment:
+    source: int
+    target: int
+    speed: Fraction
+
+    def at(self, stamp):
+        return self.target + round((stamp - self.source) * self.speed)
+
+
+def between(left, right):
+    a, b = left
+    x, y = right
+    return Segment(a, b, Fraction(y - b, x - a))
