@@ -71,3 +71,21 @@ def between(left, right):
     a, b = left
     x, y = right
     return Segment(a, b, Fraction(y - b, x - a))
+
+
+class Clock:
+    def __init__(self, pairs, extend=False):
+        self.pairs = tuple(tuple(p) for p in pairs)
+        validate(self.pairs)
+        self.source, self.target = zip(*self.pairs)
+        self.segments = tuple(between(a, b) for a, b in zip(self.pairs, self.pairs[1:]))
+        self.extend = extend
+
+    def __call__(self, stamp):
+        index = bisect_right(self.source, stamp) - 1
+        if 0 <= index < len(self.segments):
+            return self.segments[index].at(stamp)
+        outer = 0 if index == -1 else -1
+        if self.extend and self.segments:
+            return self.segments[outer].at(stamp)
+        return stamp - self.source[outer] + self.target[outer]
