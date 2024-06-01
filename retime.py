@@ -89,3 +89,7 @@ class Clock:
         if self.extend and self.segments:
             return self.segments[outer].at(stamp)
         return stamp - self.source[outer] + self.target[outer]
+
+
+def inverse(clock):
+    return Clock([(b, a) for a, b in clock.pairs], extend=clock.extend)
