@@ -93,3 +93,13 @@ class Clock:
 
 def inverse(clock):
     return Clock([(b, a) for a, b in clock.pairs], extend=clock.extend)
+
+
+def interval(clock, start, end):
+    if end <= start:
+        raise ValueError("cue has a nonpositive duration")
+    left, right = clock(start), clock(end)
+    if right <= 0:
+        return None
+    left = max(0, left)
+    return left, max(left + 1, right)
