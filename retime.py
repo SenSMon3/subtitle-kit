@@ -103,3 +103,25 @@ def interval(clock, start, end):
         return None
     left = max(0, left)
     return left, max(left + 1, right)
+
+
+def transform(doc, clock):
+    output = deepcopy(doc)
+    kept, dropped = [], []
+    for i, cue in enumerate(output, 1):
+        if cue.is_comment:
+            kept.append(cue)
+            continue
+        try:
+            span = interval(clock, cue.start, cue.end)
+        except ValueError as exc:
+            raise ValueError(f"cue {i}: {exc}") from exc
+        if span is None:
+            dropped.append(i)
+            continue
+        cue.start, cue.end = span
+        kept.append(cue)
+    if not any(not cue.is_comment for cue in kept):
+        raise ValueError("no subtitle left after retiming")
+    output.events = kept
+    return output, dropped
