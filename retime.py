@@ -125,3 +125,9 @@ def transform(doc, clock):
         raise ValueError("no subtitle left after retiming")
     output.events = kept
     return output, dropped
+
+
+def describe(clock):
+    for i, (a, b) in enumerate(clock.pairs):
+        rate = f" × {float(clock.segments[i].speed):.6f}" if i < len(clock.segments) else ""
+        yield f"{a} → {b} ms ({b - a:+d}){rate}"
