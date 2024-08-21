@@ -141,3 +141,14 @@ def report(before, after, dropped):
         "warnings_before": subkit.inspect(before),
         "warnings_after": subkit.inspect(after),
     }
+
+
+def run(source, mapping, out=None, *, extend=False, reverse=False, encoding=None):
+    clock = Clock(anchors(mapping), extend=extend)
+    if reverse:
+        clock = inverse(clock)
+    doc = subkit.read(source, encoding)
+    mapped, removed = transform(doc, clock)
+    if out is not None:
+        subkit.write(mapped, out)
+    return list(describe(clock)), report(doc, mapped, removed)
