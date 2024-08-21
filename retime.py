@@ -152,3 +152,27 @@ def run(source, mapping, out=None, *, extend=False, reverse=False, encoding=None
     if out is not None:
         subkit.write(mapped, out)
     return list(describe(clock)), report(doc, mapped, removed)
+
+
+def main(argv=None):
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("source", type=Path)
+    cli.add_argument("anchors", type=Path)
+    cli.add_argument("-o", "--out", type=Path)
+    cli.add_argument("--encoding")
+    cli.add_argument("--extend", action="store_true")
+    cli.add_argument("--reverse", action="store_true")
+    a = cli.parse_args(argv)
+    try:
+        spans, result = run(a.source, a.anchors, a.out, extend=a.extend,
+                            reverse=a.reverse, encoding=a.encoding)
+    except (ValueError, OSError, LookupError, csv.Error, subkit.subs.exceptions.Pysubs2Error) as exc:
+        cli.error(str(exc))
+    print(*spans, sep="\n")
+    print(f"{result['before']} → {result['after']} cues, dropped {result['dropped']}")
+    for warning in result["warnings_after"]:
+        print(warning)
+
+
+if __name__ == "__main__":
+    main()
