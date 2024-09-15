@@ -22,3 +22,10 @@ def cps(cue):
     if duration <= 0:
         return None
     return visible(cue.plaintext) * 1000 / duration
+
+
+def dialogue(doc):
+    return sorted(
+        ((i, e) for i, e in enumerate(doc, 1) if not e.is_comment and e.end > e.start),
+        key=lambda pair: (pair[1].start, pair[0]),
+    )
