@@ -29,3 +29,15 @@ def dialogue(doc):
         ((i, e) for i, e in enumerate(doc, 1) if not e.is_comment and e.end > e.start),
         key=lambda pair: (pair[1].start, pair[0]),
     )
+
+
+def union(spans):
+    result = []
+    for a, b in sorted(spans):
+        if b <= a:
+            continue
+        if result and a <= result[-1][1]:
+            result[-1] = result[-1][0], max(b, result[-1][1])
+        else:
+            result.append((a, b))
+    return result
