@@ -57,3 +57,13 @@ def depth(spans):
         count += changes[point]
         previous = point
     return dict(sorted(result.items()))
+
+
+def pauses(spans, limit=1000):
+    if limit < 0:
+        raise ValueError("negative pause length")
+    spans = union(spans)
+    return [
+        {"start": end, "end": start, "ms": start - end}
+        for (_, end), (start, _) in zip(spans, spans[1:]) if start - end >= limit
+    ]
