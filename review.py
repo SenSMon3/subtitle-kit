@@ -67,3 +67,10 @@ def pauses(spans, limit=1000):
         {"start": end, "end": start, "ms": start - end}
         for (_, end), (start, _) in zip(spans, spans[1:]) if start - end >= limit
     ]
+
+
+def percentile(data, p):
+    if not 0 < p <= 1:
+        raise ValueError("expected a quantile in (0, 1]")
+    series = sorted(data)
+    return series[math.ceil(len(series) * p) - 1] if series else None
