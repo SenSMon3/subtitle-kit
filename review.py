@@ -41,3 +41,19 @@ def union(spans):
         else:
             result.append((a, b))
     return result
+
+
+def depth(spans):
+    changes = Counter()
+    for start, end in spans:
+        if start < end:
+            changes[start] += 1
+            changes[end] -= 1
+    result = Counter()
+    count = previous = 0
+    for point in sorted(changes):
+        if count:
+            result[count] += point - previous
+        count += changes[point]
+        previous = point
+    return dict(sorted(result.items()))
