@@ -83,3 +83,22 @@ def fast(rows, limit):
         if speed is not None and speed > limit:
             result.append({"line": line, "start": cue.start, "cps": round(speed, 2)})
     return sorted(result, key=lambda item: (-item["cps"], item["line"]))
+
+
+def analyze(doc, speed=18.0, pause=1000):
+    if not math.isfinite(speed) or speed <= 0:
+        raise ValueError("expected a positive reading speed")
+    rows = dialogue(doc)
+    spans = [(e.start, e.end) for _, e in rows]
+    counts = depth(spans)
+    p95 = percentile([cps(e) for _, e in rows], 0.95)
+    return {
+        "dialogue": len(rows),
+        "visible_ms": sum(counts.values()),
+        "overlap_ms": sum(time for n, time in counts.items() if n > 1),
+        "peak": max(counts, default=0),
+        "p95_cps": round(p95, 2) if p95 is not None else None,
+        "fast": fast(rows, speed),
+        "gaps": pauses(spans, pause),
+        "warnings": subkit.inspect(doc),
+    }
