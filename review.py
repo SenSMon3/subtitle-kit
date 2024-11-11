@@ -102,3 +102,13 @@ def analyze(doc, speed=18.0, pause=1000):
         "gaps": pauses(spans, pause),
         "warnings": subkit.inspect(doc),
     }
+
+
+def describe(data):
+    yield f"{data['dialogue']} cues · {data['visible_ms']} ms · overlap {data['overlap_ms']} ms"
+    yield f"peak {data['peak']} · p95 {data['p95_cps']} chars/s"
+    for row in data["fast"]:
+        yield f"L{row['line']} at {row['start']} ms: {row['cps']} chars/s"
+    for gap in data["gaps"]:
+        yield f"gap {gap['start']} → {gap['end']} ms"
+    yield from data["warnings"]
