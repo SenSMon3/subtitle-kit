@@ -74,3 +74,12 @@ def percentile(data, p):
         raise ValueError("expected a quantile in (0, 1]")
     series = sorted(data)
     return series[math.ceil(len(series) * p) - 1] if series else None
+
+
+def fast(rows, limit):
+    result = []
+    for line, cue in rows:
+        speed = cps(cue)
+        if speed is not None and speed > limit:
+            result.append({"line": line, "start": cue.start, "cps": round(speed, 2)})
+    return sorted(result, key=lambda item: (-item["cps"], item["line"]))
