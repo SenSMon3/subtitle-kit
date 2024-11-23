@@ -112,3 +112,9 @@ def describe(data):
     for gap in data["gaps"]:
         yield f"gap {gap['start']} → {gap['end']} ms"
     yield from data["warnings"]
+
+
+def export(data, path):
+    with Path(path).open("x", encoding="utf8", newline="\n") as handle:
+        json.dump(data, handle, indent=2, ensure_ascii=False, allow_nan=False)
+        handle.write("\n")
