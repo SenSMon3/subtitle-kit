@@ -1,0 +1,22 @@
+{
+  "dialogue": 3,
+  "visible_ms": 6200,
+  "overlap_ms": 0,
+  "peak": 1,
+  "p95_cps": 18.95,
+  "fast": [
+    {
+      "line": 2,
+      "start": 2800,
+      "cps": 18.95
+    }
+  ],
+  "gaps": [
+    {
+      "start": 4700,
+      "end": 5300,
+      "ms": 600
+    }
+  ],
+  "warnings": []
+}
