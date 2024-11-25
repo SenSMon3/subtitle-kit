@@ -118,3 +118,24 @@ def export(data, path):
     with Path(path).open("x", encoding="utf8", newline="\n") as handle:
         json.dump(data, handle, indent=2, ensure_ascii=False, allow_nan=False)
         handle.write("\n")
+
+
+def main(argv=None):
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("source", type=Path)
+    cli.add_argument("--speed", type=float, default=18)
+    cli.add_argument("--pause", type=int, default=1000)
+    cli.add_argument("--json", type=Path)
+    cli.add_argument("--encoding")
+    args = cli.parse_args(argv)
+    try:
+        data = analyze(subkit.read(args.source, args.encoding), args.speed, args.pause)
+        if args.json:
+            export(data, args.json)
+        print(*describe(data), sep="\n")
+    except (OSError, ValueError, LookupError, subkit.subs.exceptions.Pysubs2Error) as exc:
+        cli.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()
