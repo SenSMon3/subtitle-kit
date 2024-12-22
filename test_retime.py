@@ -16,3 +16,10 @@ def test_timecode():
     for value in ("-2", "1:60:00.0", "0:00:60,1", "1.1111"):
         with pytest.raises(ValueError):
             t.milliseconds(value)
+
+
+def test_csv_error(tmp_path):
+    path = tmp_path / "x.csv"
+    path.write_text("source,target\n1,2\n\n2,something\n", encoding="utf-8-sig")
+    with pytest.raises(ValueError, match="line 4"):
+        t.anchors(path)
