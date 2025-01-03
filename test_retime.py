@@ -23,3 +23,10 @@ def test_csv_error(tmp_path):
     path.write_text("source,target\n1,2\n\n2,something\n", encoding="utf-8-sig")
     with pytest.raises(ValueError, match="line 4"):
         t.anchors(path)
+
+
+@pytest.mark.parametrize("pairs", [[], [(0, 1), (0, 3)], [(2, 3), (3, 3)],
+                                   [(0, 4), (1, 3)], [(-1, 0)], [(True, 2)]])
+def test_monotone(pairs):
+    with pytest.raises(ValueError):
+        t.Clock(pairs)
