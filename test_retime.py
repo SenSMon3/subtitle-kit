@@ -30,3 +30,9 @@ def test_csv_error(tmp_path):
 def test_monotone(pairs):
     with pytest.raises(ValueError):
         t.Clock(pairs)
+
+
+def test_shift():
+    for extend in (False, True):
+        clock = t.Clock([(400, 300)], extend)
+        assert [clock(n) for n in (1, 400, 1000)] == [-99, 300, 900]
