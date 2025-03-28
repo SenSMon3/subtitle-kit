@@ -36,3 +36,9 @@ def test_shift():
     for extend in (False, True):
         clock = t.Clock([(400, 300)], extend)
         assert [clock(n) for n in (1, 400, 1000)] == [-99, 300, 900]
+
+
+def test_segments():
+    c = t.Clock([(100, 10), (200, 210), (300, 260)])
+    assert [c(n) for n in (100, 150, 200, 250, 300)] == [10, 110, 210, 235, 260]
+    assert c.segments[1].speed == Fraction(1, 2)
