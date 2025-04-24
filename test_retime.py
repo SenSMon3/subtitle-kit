@@ -42,3 +42,10 @@ def test_segments():
     c = t.Clock([(100, 10), (200, 210), (300, 260)])
     assert [c(n) for n in (100, 150, 200, 250, 300)] == [10, 110, 210, 235, 260]
     assert c.segments[1].speed == Fraction(1, 2)
+
+
+def test_edges():
+    pairs = [(100, 150), (200, 350)]
+    c, extended = t.Clock(pairs), t.Clock(pairs, True)
+    assert (c(0), c(250)) == (50, 400)
+    assert (extended(0), extended(250)) == (-50, 450)
