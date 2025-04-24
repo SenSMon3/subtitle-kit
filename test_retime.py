@@ -49,3 +49,10 @@ def test_edges():
     c, extended = t.Clock(pairs), t.Clock(pairs, True)
     assert (c(0), c(250)) == (50, 400)
     assert (extended(0), extended(250)) == (-50, 450)
+
+
+def test_roundtrip():
+    c = t.Clock([(0, 400), (2000, 2200), (3200, 4300)])
+    rev = t.inverse(c)
+    assert all(rev(c(x)) == x for x, _ in c.pairs)
+    assert max(abs(rev(c(x)) - x) for x in range(3201)) <= 1
