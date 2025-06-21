@@ -56,3 +56,11 @@ def test_roundtrip():
     rev = t.inverse(c)
     assert all(rev(c(x)) == x for x, _ in c.pairs)
     assert max(abs(rev(c(x)) - x) for x in range(3201)) <= 1
+
+
+def test_zero():
+    c = t.Clock([(1000, 0)])
+    assert t.interval(c, 200, 1000) is None
+    assert t.interval(c, 900, 1300) == (0, 300)
+    with pytest.raises(ValueError):
+        t.interval(c, 1, 1)
