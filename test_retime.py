@@ -64,3 +64,8 @@ def test_zero():
     assert t.interval(c, 900, 1300) == (0, 300)
     with pytest.raises(ValueError):
         t.interval(c, 1, 1)
+
+
+def test_short():
+    c = t.Clock([(0, 0), (1000, 1)])
+    assert t.interval(c, 700, 710) == (1, 2)
