@@ -69,3 +69,14 @@ def test_zero():
 def test_short():
     c = t.Clock([(0, 0), (1000, 1)])
     assert t.interval(c, 700, 710) == (1, 2)
+
+
+def test_copy():
+    doc = s.read(EXAMPLE / "bilingual.srt")
+    old = [(line.start, line.end, line.text) for line in doc]
+    c = t.Clock([(0, 100), (1000, 1200), (3000, 4000)])
+    output, dropped = t.transform(doc, c)
+    assert not dropped
+    assert [(e.start, e.end, e.text) for e in output] == [
+        (c(a), c(b), text) for a, b, text in old]
+    assert [(e.start, e.end, e.text) for e in doc] == old
