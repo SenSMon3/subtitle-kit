@@ -80,3 +80,9 @@ def test_copy():
     assert [(e.start, e.end, e.text) for e in output] == [
         (c(a), c(b), text) for a, b, text in old]
     assert [(e.start, e.end, e.text) for e in doc] == old
+
+
+def test_all_gone():
+    doc = s.read(EXAMPLE / "bilingual.srt")
+    with pytest.raises(ValueError, match="no subtitle left"):
+        t.transform(doc, t.Clock([(99999, 0)]))
