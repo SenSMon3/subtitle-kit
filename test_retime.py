@@ -86,3 +86,14 @@ def test_all_gone():
     doc = s.read(EXAMPLE / "bilingual.srt")
     with pytest.raises(ValueError, match="no subtitle left"):
         t.transform(doc, t.Clock([(99999, 0)]))
+
+
+def test_file(tmp_path):
+    src, mapping = EXAMPLE / "bilingual.srt", EXAMPLE / "anchors.csv"
+    out = tmp_path / "mapped.srt"
+    preview = t.run(src, mapping)
+    assert not list(tmp_path.iterdir())
+    assert t.run(src, mapping, out) == preview
+    assert out.read_text("utf8") == (EXAMPLE / "mapped.srt").read_text("utf8")
+    with pytest.raises(FileExistsError):
+        t.run(src, mapping, out)
