@@ -21,3 +21,10 @@ def test_style():
     assert r.cps(event) == 4
     event.end = 0
     assert r.cps(event) is None
+
+
+def test_source_lines():
+    doc = s.read(EXAMPLE / "bilingual.srt")
+    doc.events.reverse()
+    doc[1].type = "Comment"
+    assert [i for i, _ in r.dialogue(doc)] == [3, 1]
