@@ -33,3 +33,12 @@ def test_source_lines():
 def test_join():
     assert r.union([(6, 9), (0, 5), (5, 6), (2, 4), (20, 13)]) == [(0, 9)]
     assert r.union([]) == []
+
+
+def test_scan():
+    intervals = list(itertools.combinations(range(6), 2))
+    for spans in itertools.combinations_with_replacement(intervals, 3):
+        expected = Counter(sum(a <= n < b for a, b in spans) for n in range(6))
+        expected.pop(0, None)
+        assert r.depth(spans) == expected
+        assert sum(expected.values()) == sum(b - a for a, b in r.union(spans))
