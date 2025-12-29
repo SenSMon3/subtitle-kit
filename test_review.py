@@ -28,3 +28,8 @@ def test_source_lines():
     doc.events.reverse()
     doc[1].type = "Comment"
     assert [i for i, _ in r.dialogue(doc)] == [3, 1]
+
+
+def test_join():
+    assert r.union([(6, 9), (0, 5), (5, 6), (2, 4), (20, 13)]) == [(0, 9)]
+    assert r.union([]) == []
