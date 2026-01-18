@@ -49,3 +49,11 @@ def test_gap():
     assert r.pauses(spans, 2) == [{"start": 8, "end": 10, "ms": 2}]
     with pytest.raises(ValueError):
         r.pauses(spans, -1)
+
+
+def test_quantile():
+    assert r.percentile([2, 7, 5], 0.95) == 7
+    assert r.percentile([2, 7, 5], 0.5) == 5
+    assert r.percentile([], 1) is None
+    with pytest.raises(ValueError):
+        r.percentile([2], 0)
