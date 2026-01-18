@@ -42,3 +42,10 @@ def test_scan():
         expected.pop(0, None)
         assert r.depth(spans) == expected
         assert sum(expected.values()) == sum(b - a for a, b in r.union(spans))
+
+
+def test_gap():
+    spans = [(4, 8), (10, 13), (14, 18)]
+    assert r.pauses(spans, 2) == [{"start": 8, "end": 10, "ms": 2}]
+    with pytest.raises(ValueError):
+        r.pauses(spans, -1)
