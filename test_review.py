@@ -57,3 +57,9 @@ def test_quantile():
     assert r.percentile([], 1) is None
     with pytest.raises(ValueError):
         r.percentile([2], 0)
+
+
+def test_fast():
+    a = s.subs.SSAEvent(start=0, end=100, text="ab")
+    assert r.fast([(1, a)], 20) == []
+    assert [v["line"] for v in r.fast([(2, a), (1, a)], 19)] == [1, 2]
