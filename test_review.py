@@ -68,3 +68,10 @@ def test_fast():
 def test_triple():
     data = r.analyze([s.subs.SSAEvent(start=i, end=i + 5, text="ok") for i in range(3)])
     assert (data["visible_ms"], data["overlap_ms"], data["peak"]) == (7, 5, 3)
+
+
+def test_no_events():
+    assert r.analyze([])["p95_cps"] is None
+    for speed in (0, -1, float("inf"), float("nan")):
+        with pytest.raises(ValueError):
+            r.analyze([], speed)
