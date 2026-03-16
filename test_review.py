@@ -63,3 +63,8 @@ def test_fast():
     a = s.subs.SSAEvent(start=0, end=100, text="ab")
     assert r.fast([(1, a)], 20) == []
     assert [v["line"] for v in r.fast([(2, a), (1, a)], 19)] == [1, 2]
+
+
+def test_triple():
+    data = r.analyze([s.subs.SSAEvent(start=i, end=i + 5, text="ok") for i in range(3)])
+    assert (data["visible_ms"], data["overlap_ms"], data["peak"]) == (7, 5, 3)
