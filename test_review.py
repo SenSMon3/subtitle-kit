@@ -75,3 +75,14 @@ def test_no_events():
     for speed in (0, -1, float("inf"), float("nan")):
         with pytest.raises(ValueError):
             r.analyze([], speed)
+
+
+def test_json(tmp_path):
+    doc = s.read(EXAMPLE / "bilingual.srt")
+    path = tmp_path / "report.json"
+    r.export(r.analyze(doc), path)
+    raw = path.read_text("utf8")
+    assert "lighthouse" not in raw
+    assert json.loads(raw)["visible_ms"] == 6200
+    with pytest.raises(FileExistsError):
+        r.export({}, path)
