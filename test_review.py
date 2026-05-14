@@ -86,3 +86,10 @@ def test_json(tmp_path):
     assert json.loads(raw)["visible_ms"] == 6200
     with pytest.raises(FileExistsError):
         r.export({}, path)
+
+
+def test_example(tmp_path, capsys):
+    path = tmp_path / "timing.json"
+    r.main([str(EXAMPLE / "bilingual.srt"), "--pause", "500", "--json", str(path)])
+    assert "gap 4700 → 5300" in capsys.readouterr().out
+    assert path.read_bytes() == (EXAMPLE / "timing.json").read_bytes()
